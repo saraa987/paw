@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Attendance Management - Professional Version</title>
+  <style>
+    body {
+      font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+      padding: 20px;
+      background: linear-gradient(135deg, #f5f6f7, #dfe4ea, #f8f9fa);
+      color: #2f3542;
+      transition: background 0.5s ease;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .nav button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #ced6e0;
+      color: #2f3542;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: #70a1ff;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    section {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---- Table ---- */
+    table {
+      border-collapse: collapse;
+      width: 95%;
+      max-width: 1300px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    th, td {
+      border: 1px solid #dcdde1;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    th {
+      background: #f1f2f6;
+      font-weight: 600;
+    }
+
+    caption {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #1e3799;
+      text-transform: uppercase;
+    }
+
+    .status-good { background: #dff9fb; }
+    .status-warn { background: #fff5cc; }
+    .status-bad  { background: #ffe0e0; }
+
+    #reportSection {
+      width: 80%;
+      margin: 30px auto 40px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 25px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+      text-align: center;
+    }
+
+    #reportSection h3 { color: #1e3799; margin-bottom: 10px; }
+
+    form {
+      max-width: 500px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 20px;
+      border: 1px solid #dcdde1;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    label {
+      font-weight: 500;
+      color: #2f3542;
+      display: block;
+      margin-top: 12px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: 1px solid #ced6e0;
+      background: #f9fbfd;
+    }
+
+    button {
+      padding: 10px 16px;
+      background: #70a1ff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      transition: all 0.3s;
+      margin-top: 15px;
+    }
+
+    button:hover { background: #1e90ff; }
+
+    .error {
+      color: #b94a48;
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    #confirmation {
+      text-align: center;
+      margin-top: 15px;
+      font-weight: 600;
+      color: #2ecc71;
+      background: #d4f7d4;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #8bd88b;
+      display: none;
+    }
+
+    canvas {
+      max-width: 400px;
+      margin: 20px auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🌐 NAVIGATION MENU -->
+  <div class="nav">
+    <button class="active" onclick="showSection('attendanceSection', this)">📋 Attendance List</button>
+    <button onclick="showSection('addSection', this)">➕ Add Student</button>
+    <button onclick="showSection('reportSection', this)">📊 Attendance Report</button>
+  </div>
+
+  <!-- 📋 ATTENDANCE SECTION -->
+  <section id="attendanceSection" class="active">
+    <table id="attendanceTable">
+      <caption>— Attendance LIST</caption>
+      <thead>
+        <tr>
+          <th rowspan="2">Last Name</th>
+          <th rowspan="2">First Name</th>
+          <th colspan="2">S1</th>
+          <th colspan="2">S2</th>
+          <th colspan="2">S3</th>
+          <th colspan="2">S4</th>
+          <th colspan="2">S5</th>
+          <th colspan="2">S6</th>
+          <th rowspan="2">Absences</th>
+          <th rowspan="2">Participations</th>
+          <th rowspan="2">Message</th>
+        </tr>
+        <tr>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ahmed</td><td>Sara</td>
+          <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+          <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox" checked></td>
+          <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+          <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+          <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+          <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+          <td class="absences">0</td><td class="parts">0</td><td class="message"></td>
+        </tr>
+        <tr>
+          <td>Yacine</td><td>Ali</td>
+          <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox" checked></td>
+          <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+          <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox" checked></td>
+          <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+          <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox" checked></td>
+          <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+          <td class="absences">0</td><td class="parts">0</td><td class="message"></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 📊 REPORT SECTION -->
+  <section id="reportSection">
+    <h3>Attendance Report</h3>
+    <div id="reportResults"></div>
+    <canvas id="reportChart"></canvas>
+    <div class="buttons">
+      <button id="showReportBtn">Show Report</button>
+      <button id="hideReportBtn">Hide Report</button>
+    </div>
+  </section>
+
+  <!-- ➕ ADD STUDENT SECTION -->
+  <section id="addSection">
+    <form id="addStudentForm">
+      <h3>Add Student</h3>
+      <label>Student ID:<input type="text" id="studentId"><div class="error" id="idError"></div></label>
+      <label>Last Name:<input type="text" id="lastName"><div class="error" id="lastNameError"></div></label>
+      <label>First Name:<input type="text" id="firstName"><div class="error" id="firstNameError"></div></label>
+      <label>Email:<input type="text" id="email"><div class="error" id="emailError"></div></label>
+      <button type="submit">Add Student</button>
+      <div id="confirmation"></div>
+    </form>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    function showSection(id, btn) {
+      document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    (function () {
+      const TOTAL_SESSIONS = 6;
+
+      function updateRow(row) {
+        const presents = row.querySelectorAll('.present');
+        const parts = row.querySelectorAll('.part');
+        const presentCount = [...presents].filter(cb => cb.checked).length;
+        const partCount = [...parts].filter(cb => cb.checked).length;
+        const absences = TOTAL_SESSIONS - presentCount;
+
+        row.querySelector('.absences').textContent = absences;
+        row.querySelector('.parts').textContent = partCount;
+
+        row.classList.remove('status-good', 'status-warn', 'status-bad');
+        if (absences < 3) row.classList.add('status-good');
+        else if (absences <= 4) row.classList.add('status-warn');
+        else row.classList.add('status-bad');
+
+        let msg = absences >= 5 ? '🚫 Excluded – too many absences' :
+                  absences >= 3 ? '⚠️ Warning – low attendance' :
+                  '✅ Good attendance';
+        if (partCount <= 1) msg += ' – low participation';
+        row.querySelector('.message').textContent = msg;
+      }
+
+      function updateAll() {
+        document.querySelectorAll('#attendanceTable tbody tr').forEach(updateRow);
+      }
+
+      document.querySelectorAll('#attendanceTable input').forEach(i => i.addEventListener('change', updateAll));
+      updateAll();
+
+      const showBtn = document.getElementById('showReportBtn');
+      const hideBtn = document.getElementById('hideReportBtn');
+      const resultsDiv = document.getElementById('reportResults');
+      const chartCanvas = document.getElementById('reportChart');
+      let chartInstance = null;
+
+      showBtn.addEventListener('click', () => {
+        const rows = document.querySelectorAll('#attendanceTable tbody tr');
+        const totalStudents = rows.length;
+        let totalPresent = 0, totalParticipated = 0;
+
+        rows.forEach(r => {
+          totalPresent += [...r.querySelectorAll('.present')].filter(cb => cb.checked).length;
+          totalParticipated += [...r.querySelectorAll('.part')].filter(cb => cb.checked).length;
+        });
+
+        resultsDiv.innerHTML = `
+          <div>Total Students: ${totalStudents}</div>
+          <div>Total Presents: ${totalPresent}</div>
+          <div>Total Participations: ${totalParticipated}</div>
+        `;
+
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(chartCanvas, {
+          type: 'bar',
+          data: {
+            labels: ['Students', 'Presents', 'Participations'],
+            datasets: [{
+              label: 'Attendance Summary',
+              data: [totalStudents, totalPresent, totalParticipated],
+              backgroundColor: ['#70a1ff', '#1e90ff', '#a4b0be']
+            }]
+          },
+          options: {
+            animation: { duration: 1200 },
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      });
+
+      hideBtn.addEventListener('click', () => {
+        resultsDiv.innerHTML = '';
+        if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+      });
+
+      document.getElementById('addStudentForm').addEventListener('submit', e => {
+        e.preventDefault();
+        let valid = true;
+        ['idError','lastNameError','firstNameError','emailError'].forEach(id => document.getElementById(id).textContent = '');
+
+        const id = studentId.value.trim(), ln = lastName.value.trim(), fn = firstName.value.trim(), em = email.value.trim();
+
+        if (!id || !/^[0-9]+$/.test(id)) { idError.textContent = 'Numeric ID only.'; valid = false; }
+        if (!ln || !/^[A-Za-z]+$/.test(ln)) { lastNameError.textContent = 'Letters only.'; valid = false; }
+        if (!fn || !/^[A-Za-z]+$/.test(fn)) { firstNameError.textContent = 'Letters only.'; valid = false; }
+        if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { emailError.textContent = 'Invalid email.'; valid = false; }
+        if (!valid) return;
+
+        const tbody = document.querySelector('#attendanceTable tbody');
+        const newRow = document.createElement('tr');
+
+        let inputs = '';
+        for (let i = 0; i < TOTAL_SESSIONS; i++) {
+          inputs += `<td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>`;
+        }
+
+        const fullLastName = ln.charAt(0).toUpperCase() + ln.slice(1);
+        const fullFirstName = fn.charAt(0).toUpperCase() + fn.slice(1);
+
+        newRow.innerHTML = `
+          <td>${fullLastName}</td><td>${fullFirstName}</td>
+          ${inputs}
+          <td class="absences">0</td><td class="parts">0</td><td class="message"></td>
+        `;
+        tbody.appendChild(newRow);
+        newRow.querySelectorAll('input').forEach(i => i.addEventListener('change', updateAll));
+        updateRow(newRow);
+
+        const msg = document.getElementById('confirmation');
+        msg.textContent = `✅ Student ${fullFirstName} ${fullLastName} added successfully!`;
+        msg.style.display = 'block';
+        setTimeout(() => msg.style.display = 'none', 4000);
+        e.target.reset();
+      });
+    })();
+  </script>
+</body>
+</html>

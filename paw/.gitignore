@@ -1,0 +1,33 @@
+# Environment files (contain sensitive data)
+.env
+
+# Keep the example file
+!.env.example
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Uploads (user content)
+backend/uploads/justifications/*
+!backend/uploads/justifications/.gitkeep
+
+# PHP dependencies (if using Composer)
+vendor/
+
+# Test files
+test_*.php
+
+# Temporary files
+*.tmp
+*.temp

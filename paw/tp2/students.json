@@ -1,0 +1,14 @@
+[
+    {
+        "student_id": "S001",
+        "name": "John Smith",
+        "group": "A1",
+        "added_date": "2024-01-15 10:30:00"
+    },
+    {
+        "student_id": "S002", 
+        "name": "Maria Garcia",
+        "group": "B2",
+        "added_date": "2024-01-15 11:15:00"
+    }
+]

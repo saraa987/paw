@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <style>
+        :root {
+            --background: #ffffff;
+            --foreground: #1a1a1a;
+            --card: #ffffff;
+            --card-foreground: #1a1a1a;
+            --primary: #030213;
+            --primary-foreground: #ffffff;
+            --secondary: #f3f4f6;
+            --secondary-foreground: #030213;
+            --muted: #ececf0;
+            --muted-foreground: #717182;
+            --accent: #e9ebef;
+            --accent-foreground: #030213;
+            --destructive: #d4183d;
+            --destructive-foreground: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --input-background: #f3f3f5;
+            --radius: 0.625rem;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--foreground);
+            line-height: 1.5;
+        }
+
+        .min-h-screen {
+            min-height: 100vh;
+        }
+
+        .bg-gray-50 {
+            background-color: #f9fafb;
+        }
+
+        .max-w-7xl {
+            max-width: 80rem;
+        }
+
+        .mx-auto {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .py-8 {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        .mb-8 {
+            margin-bottom: 2rem;
+        }
+
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-2 {
+            gap: 0.5rem;
+        }
+
+        .gap-3 {
+            gap: 0.75rem;
+        }
+
+        .p-2 {
+            padding: 0.5rem;
+        }
+
+        .p-4 {
+            padding: 1rem;
+        }
+
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .py-2 {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .bg-blue-600 {
+            background-color: #2563eb;
+        }
+
+        .bg-purple-600 {
+            background-color: #9333ea;
+        }
+
+        .bg-amber-600 {
+            background-color: #d97706;
+        }
+
+        .bg-gray-600 {
+            background-color: #4b5563;
+        }
+
+        .bg-green-600 {
+            background-color: #16a34a;
+        }
+
+        .bg-red-600 {
+            background-color: #dc2626;
+        }
+
+        .bg-yellow-600 {
+            background-color: #ca8a04;
+        }
+
+        .bg-gray-100 {
+            background-color: #f3f4f6;
+        }
+
+        .bg-white {
+            background-color: #ffffff;
+        }
+
+        .rounded-lg {
+            border-radius: 0.5rem;
+        }
+
+        .text-white {
+            color: #ffffff;
+        }
+
+        .text-gray-900 {
+            color: #111827;
+        }
+
+        .text-gray-600 {
+            color: #4b5563;
+        }
+
+        .text-gray-700 {
+            color: #374151;
+        }
+
+        .hover\:bg-blue-700:hover {
+            background-color: #1d4ed8;
+        }
+
+        .hover\:bg-purple-700:hover {
+            background-color: #7e22ce;
+        }
+
+        .hover\:bg-amber-700:hover {
+            background-color: #b45309;
+        }
+
+        .hover\:bg-gray-700:hover {
+            background-color: #374151;
+        }
+
+        .hover\:bg-gray-200:hover {
+            background-color: #e5e7eb;
+        }
+
+        .transition-colors {
+            transition: background-color 0.2s ease;
+        }
+
+        .shadow-sm {
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .w-4 {
+            width: 1rem;
+        }
+
+        .h-4 {
+            height: 1rem;
+        }
+
+        .w-5 {
+            width: 1.25rem;
+        }
+
+        .h-5 {
+            height: 1.25rem;
+        }
+
+        .w-6 {
+            width: 1.5rem;
+        }
+
+        .h-6 {
+            height: 1.5rem;
+        }
+
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+
+        /* Table Styles */
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .attendance-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .attendance-row {
+            transition: background-color 0.2s ease;
+        }
+
+        .attendance-row:hover {
+            background-color: #f3f4f6;
+        }
+
+        /* Status badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-present {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-absent {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-late {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-excused {
+            background-color: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        /* Participation buttons */
+        .participation-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s ease;
+        }
+
+        .participation-btn.plus {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .participation-btn.minus {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .participation-btn:hover {
+            opacity: 0.8;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .close-btn:hover {
+            color: #374151;
+        }
+
+        /* Form styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            background-color: #f9fafb;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            background-color: #10b981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            z-index: 60;
+            animation: slide-in 0.3s ease-out;
+        }
+
+        @keyframes slide-in {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* jQuery hover effect */
+        .jquery-hover-effect {
+            background-color: #dbeafe !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transform: scale(1.01);
+        }
+
+        /* Excellent student highlight */
+        .excellent-student {
+            background-color: #fef3c7 !important;
+            border-left: 4px solid #f59e0b;
+            font-weight: 500;
+        }
+
+        /* Row highlight colors */
+        .row-green {
+            background-color: #f0fdf4 !important;
+        }
+
+        .row-yellow {
+            background-color: #fefce8 !important;
+        }
+
+        .row-red {
+            background-color: #fef2f2 !important;
+        }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <!-- Header -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-blue-600 rounded-lg">
+                            <i class="fas fa-users text-white w-6 h-6"></i>
+                        </div>
+                        <h1 class="text-gray-900">Attendance Management</h1>
+                    </div>
+                    <div class="flex gap-3">
+                        <button id="showReportBtn" class="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                            <i class="fas fa-chart-bar w-5 h-5"></i>
+                            Show Report
+                        </button>
+                        <button id="addStudentBtn" class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-plus w-5 h-5"></i>
+                            Add Student
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-gray-600">
+                    <i class="fas fa-calendar w-4 h-4"></i>
+                    <p id="currentDate">Saturday, November 22, 2025</p>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" id="statsContainer">
+                <!-- Stats will be populated by JavaScript -->
+            </div>
+
+            <!-- jQuery Buttons -->
+            <div class="bg-white rounded-lg shadow-sm p-4 mb-6">
+                <div class="flex flex-wrap gap-3">
+                    <button id="highlightBtn" class="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors">
+                        <i class="fas fa-star w-5 h-5"></i>
+                        Highlight Excellent Students
+                    </button>
+                    <button id="resetColorsBtn" class="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                        <i class="fas fa-redo w-5 h-5"></i>
+                        Reset Colors
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter -->
+            <div class="bg-white rounded-lg shadow-sm p-4 mb-6">
+                <div class="flex flex-wrap gap-2" id="filterButtons">
+                    <!-- Filter buttons will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                <table class="attendance-table" id="attendanceTable">
+                    <!-- Table content will be populated by JavaScript -->
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Form Modal -->
+    <div id="addStudentModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Student</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addStudentForm">
+                    <div class="form-group">
+                        <label class="form-label" for="studentName">Full Name</label>
+                        <input type="text" id="studentName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="studentEmail">Email Address</label>
+                        <input type="email" id="studentEmail" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="studentId">Student ID</label>
+                        <input type="text" id="studentId" class="form-input" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelAddStudent" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">Cancel</button>
+                <button id="submitAddStudent" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Add Student</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Attendance Report</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="reportContent">
+                    <!-- Report content will be populated by JavaScript -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeReport" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Details Modal -->
+    <div id="studentDetailsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="studentDetailsTitle">Student Details</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="studentDetailsContent">
+                    <!-- Student details will be populated by JavaScript -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeStudentDetails" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" style="display: none;"></div>
+
+    <script>
+        // Mock student data
+        const mockStudentData = [
+            { id: '1', name: 'Alice Johnson', email: 'alice.j@email.com', absences: 1, participations: 15, todayStatus: 'present', checkInTime: '09:05 AM' },
+            { id: '2', name: 'Bob Smith', email: 'bob.smith@email.com', absences: 3, participations: 8, todayStatus: 'present', checkInTime: '08:55 AM' },
+            { id: '3', name: 'Carol Davis', email: 'carol.d@email.com', absences: 5, participations: 5, todayStatus: 'late', checkInTime: '09:45 AM' },
+            { id: '4', name: 'David Wilson', email: 'david.w@email.com', absences: 7, participations: 2, todayStatus: 'absent' },
+            { id: '5', name: 'Emma Brown', email: 'emma.b@email.com', absences: 0, participations: 20, todayStatus: 'present', checkInTime: '09:00 AM' },
+            { id: '6', name: 'Frank Miller', email: 'frank.m@email.com', absences: 2, participations: 12, todayStatus: 'excused' },
+            { id: '7', name: 'Grace Lee', email: 'grace.lee@email.com', absences: 4, participations: 6, todayStatus: 'present', checkInTime: '08:50 AM' },
+            { id: '8', name: 'Henry Taylor', email: 'henry.t@email.com', absences: 6, participations: 3, todayStatus: 'late', checkInTime: '09:30 AM' },
+            { id: '9', name: 'Ivy Martinez', email: 'ivy.m@email.com', absences: 1, participations: 18, todayStatus: 'present', checkInTime: '09:10 AM' },
+            { id: '10', name: 'Jack Anderson', email: 'jack.a@email.com', absences: 8, participations: 1, todayStatus: 'absent' },
+        ];
+
+        // Application state
+        let studentData = [...mockStudentData];
+        let filterStatus = 'all';
+        let selectedStudent = null;
+
+        // Initialize the application
+        $(document).ready(function() {
+            // Set current date
+            const currentDate = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            $('#currentDate').text(currentDate.toLocaleDateString('en-US', options));
+            
+            // Initialize UI components
+            renderStats();
+            renderFilterButtons();
+            renderTable();
+            
+            // Set up event handlers
+            setupEventHandlers();
+        });
+
+        // Render statistics
+        function renderStats() {
+            const stats = {
+                present: studentData.filter(r => r.todayStatus === 'present').length,
+                absent: studentData.filter(r => r.todayStatus === 'absent').length,
+                late: studentData.filter(r => r.todayStatus === 'late').length,
+                excused: studentData.filter(r => r.todayStatus === 'excused').length,
+                total: studentData.length,
+            };
+            
+            $('#statsContainer').html(`
+                <div class="stat-card">
+                    <div class="stat-value">${stats.total}</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.present}</div>
+                    <div class="stat-label">Present</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.absent}</div>
+                    <div class="stat-label">Absent</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.late}</div>
+                    <div class="stat-label">Late</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.excused}</div>
+                    <div class="stat-label">Excused</div>
+                </div>
+            `);
+        }
+
+        // Render filter buttons
+        function renderFilterButtons() {
+            const stats = {
+                present: studentData.filter(r => r.todayStatus === 'present').length,
+                absent: studentData.filter(r => r.todayStatus === 'absent').length,
+                late: studentData.filter(r => r.todayStatus === 'late').length,
+                excused: studentData.filter(r => r.todayStatus === 'excused').length,
+                total: studentData.length,
+            };
+            
+            $('#filterButtons').html(`
+                <button data-status="all" class="filter-btn px-4 py-2 rounded-lg transition-colors ${filterStatus === 'all' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                    All (${stats.total})
+                </button>
+                <button data-status="present" class="filter-btn px-4 py-2 rounded-lg transition-colors ${filterStatus === 'present' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                    Present (${stats.present})
+                </button>
+                <button data-status="absent" class="filter-btn px-4 py-2 rounded-lg transition-colors ${filterStatus === 'absent' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                    Absent (${stats.absent})
+                </button>
+                <button data-status="late" class="filter-btn px-4 py-2 rounded-lg transition-colors ${filterStatus === 'late' ? 'bg-yellow-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                    Late (${stats.late})
+                </button>
+                <button data-status="excused" class="filter-btn px-4 py-2 rounded-lg transition-colors ${filterStatus === 'excused' ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}">
+                    Excused (${stats.excused})
+                </button>
+            `);
+        }
+
+        // Render attendance table
+        function renderTable() {
+            const filteredData = filterStatus === 'all' 
+                ? studentData 
+                : studentData.filter(student => student.todayStatus === filterStatus);
+            
+            let tableHTML = `
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Today's Status</th>
+                        <th>Check-in Time</th>
+                        <th>Absences</th>
+                        <th>Participations</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+            `;
+            
+            filteredData.forEach(student => {
+                const rowHighlight = getRowHighlight(student.absences);
+                const message = getMessage(student.absences, student.participations);
+                
+                tableHTML += `
+                    <tr class="attendance-row ${rowHighlight} cursor-pointer" data-id="${student.id}" data-absences="${student.absences}">
+                        <td>${student.name}</td>
+                        <td>${student.email}</td>
+                        <td>
+                            <select class="status-select status-${student.todayStatus}">
+                                <option value="present" ${student.todayStatus === 'present' ? 'selected' : ''}>Present</option>
+                                <option value="absent" ${student.todayStatus === 'absent' ? 'selected' : ''}>Absent</option>
+                                <option value="late" ${student.todayStatus === 'late' ? 'selected' : ''}>Late</option>
+                                <option value="excused" ${student.todayStatus === 'excused' ? 'selected' : ''}>Excused</option>
+                            </select>
+                        </td>
+                        <td>${student.checkInTime || '-'}</td>
+                        <td>${student.absences}</td>
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <button class="participation-btn minus" data-id="${student.id}">-</button>
+                                <span>${student.participations}</span>
+                                <button class="participation-btn plus" data-id="${student.id}">+</button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="text-xs text-gray-500">${message}</div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += '</tbody>';
+            $('#attendanceTable').html(tableHTML);
+        }
+
+        // Get row highlight color based on absences
+        function getRowHighlight(absences) {
+            if (absences < 3) {
+                return 'row-green';
+            } else if (absences >= 3 && absences <= 4) {
+                return 'row-yellow';
+            } else {
+                return 'row-red';
+            }
+        }
+
+        // Get message based on attendance and participation
+        function getMessage(absences, participations) {
+            const attendanceStatus = absences < 3 ? 'good' : absences <= 4 ? 'warning' : 'excluded';
+            const participationStatus = participations >= 10 ? 'excellent' : participations >= 5 ? 'moderate' : 'low';
+
+            if (attendanceStatus === 'good' && participationStatus === 'excellent') {
+                return 'Good attendance – Excellent participation';
+            } else if (attendanceStatus === 'good' && participationStatus === 'moderate') {
+                return 'Good attendance – Good participation';
+            } else if (attendanceStatus === 'good' && participationStatus === 'low') {
+                return 'Good attendance – You need to participate more';
+            } else if (attendanceStatus === 'warning' && participationStatus === 'excellent') {
+                return 'Warning – attendance low – Excellent participation';
+            } else if (attendanceStatus === 'warning' && participationStatus === 'moderate') {
+                return 'Warning – attendance low – Moderate participation';
+            } else if (attendanceStatus === 'warning') {
+                return 'Warning – attendance low – You need to participate more';
+            } else if (attendanceStatus === 'excluded') {
+                return 'Excluded – too many absences – You need to participate more';
+            }
+            return 'Keep up the good work';
+        }
+
+        // Set up event handlers
+        function setupEventHandlers() {
+            // Filter buttons
+            $(document).on('click', '.filter-btn', function() {
+                filterStatus = $(this).data('status');
+                renderFilterButtons();
+                renderTable();
+            });
+            
+            // Add student button
+            $('#addStudentBtn').click(function() {
+                $('#addStudentModal').show();
+            });
+            
+            // Show report button
+            $('#showReportBtn').click(function() {
+                showReport();
+            });
+            
+            // Highlight excellent students button
+            $('#highlightBtn').click(function() {
+                highlightExcellentStudents();
+            });
+            
+            // Reset colors button
+            $('#resetColorsBtn').click(function() {
+                resetColors();
+            });
+            
+            // Status change
+            $(document).on('change', '.status-select', function() {
+                const row = $(this).closest('tr');
+                const studentId = row.data('id');
+                const newStatus = $(this).val();
+                
+                handleStatusChange(studentId, newStatus);
+            });
+            
+            // Participation buttons
+            $(document).on('click', '.participation-btn.plus', function() {
+                const studentId = $(this).data('id');
+                handleParticipationChange(studentId, true);
+            });
+            
+            $(document).on('click', '.participation-btn.minus', function() {
+                const studentId = $(this).data('id');
+                handleParticipationChange(studentId, false);
+            });
+            
+            // Row click for student details
+            $(document).on('click', '.attendance-row', function() {
+                const studentId = $(this).data('id');
+                const student = studentData.find(s => s.id === studentId);
+                if (student) {
+                    showStudentDetails(student);
+                }
+            });
+            
+            // Modal close buttons
+            $('.close-btn').click(function() {
+                $(this).closest('.modal-overlay').hide();
+            });
+            
+            $('#cancelAddStudent').click(function() {
+                $('#addStudentModal').hide();
+            });
+            
+            $('#closeReport').click(function() {
+                $('#reportModal').hide();
+            });
+            
+            $('#closeStudentDetails').click(function() {
+                $('#studentDetailsModal').hide();
+            });
+            
+            // Add student form submission
+            $('#submitAddStudent').click(function() {
+                const name = $('#studentName').val();
+                const email = $('#studentEmail').val();
+                const studentId = $('#studentId').val();
+                
+                if (name && email && studentId) {
+                    handleAddStudent({ name, email, studentId });
+                    $('#addStudentModal').hide();
+                    $('#addStudentForm')[0].reset();
+                } else {
+                    showToast('Please fill in all fields');
+                }
+            });
+            
+            // Close modals when clicking outside
+            $(window).click(function(event) {
+                if ($(event.target).hasClass('modal-overlay')) {
+                    $('.modal-overlay').hide();
+                }
+            });
+        }
+
+        // Handle status change
+        function handleStatusChange(id, newStatus) {
+            studentData = studentData.map(student => {
+                if (student.id === id) {
+                    // Update absence count if status changes to/from absent
+                    let newAbsences = student.absences;
+                    if (newStatus === 'absent' && student.todayStatus !== 'absent') {
+                        newAbsences += 1;
+                    } else if (student.todayStatus === 'absent' && newStatus !== 'absent') {
+                        newAbsences = Math.max(0, newAbsences - 1);
+                    }
+                    
+                    return { 
+                        ...student, 
+                        todayStatus: newStatus,
+                        absences: newAbsences,
+                        checkInTime: (newStatus === 'present' || newStatus === 'late') 
+                            ? new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) 
+                            : undefined 
+                    };
+                }
+                return student;
+            });
+            
+            renderStats();
+            renderFilterButtons();
+            renderTable();
+        }
+
+        // Handle participation change
+        function handleParticipationChange(id, increment) {
+            studentData = studentData.map(student =>
+                student.id === id
+                    ? { ...student, participations: Math.max(0, student.participations + (increment ? 1 : -1)) }
+                    : student
+            );
+            
+            renderTable();
+        }
+
+        // Handle adding a new student
+        function handleAddStudent(newStudent) {
+            const student = {
+                id: newStudent.studentId,
+                name: newStudent.name,
+                email: newStudent.email,
+                absences: 0,
+                participations: 0,
+                todayStatus: 'absent',
+            };
+            
+            studentData.push(student);
+            
+            // Show confirmation message
+            showToast(`${newStudent.name} has been successfully added!`);
+            
+            // Update UI
+            renderStats();
+            renderFilterButtons();
+            renderTable();
+        }
+
+        // Highlight excellent students
+        function highlightExcellentStudents() {
+            // Find all students with fewer than 3 absences
+            $('.attendance-row').each(function() {
+                const absences = parseInt($(this).attr('data-absences') || '0');
+                
+                if (absences < 3) {
+                    // Add excellent student class and animate
+                    $(this).addClass('excellent-student');
+                    $(this).stop().animate({ opacity: 0.5 }, 300).animate({ opacity: 1 }, 300)
+                           .animate({ opacity: 0.5 }, 300).animate({ opacity: 1 }, 300);
+                }
+            });
+
+            showToast('Excellent students highlighted!');
+        }
+
+        // Reset colors
+        function resetColors() {
+            // Remove excellent student class from all rows
+            $('.attendance-row').removeClass('excellent-student');
+            $('.attendance-row').stop().css('opacity', '1');
+
+            showToast('Colors reset to original!');
+        }
+
+        // Show report
+        function showReport() {
+            const stats = {
+                present: studentData.filter(r => r.todayStatus === 'present').length,
+                absent: studentData.filter(r => r.todayStatus === 'absent').length,
+                late: studentData.filter(r => r.todayStatus === 'late').length,
+                excused: studentData.filter(r => r.todayStatus === 'excused').length,
+                total: studentData.length,
+            };
+            
+            const studentsWithParticipation = studentData.filter(s => s.participations > 0).length;
+            
+            $('#reportContent').html(`
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-lg font-medium mb-2">Attendance Summary</h3>
+                        <ul class="space-y-2">
+                            <li class="flex justify-between">
+                                <span>Total Students:</span>
+                                <span>${stats.total}</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Present Today:</span>
+                                <span>${stats.present}</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Absent Today:</span>
+                                <span>${stats.absent}</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Late Today:</span>
+                                <span>${stats.late}</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Excused Today:</span>
+                                <span>${stats.excused}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-medium mb-2">Participation Summary</h3>
+                        <ul class="space-y-2">
+                            <li class="flex justify-between">
+                                <span>Students with Participation:</span>
+                                <span>${studentsWithParticipation}</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Participation Rate:</span>
+                                <span>${Math.round((studentsWithParticipation / stats.total) * 100)}%</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            `);
+            
+            $('#reportModal').show();
+        }
+
+        // Show student details
+        function showStudentDetails(student) {
+            $('#studentDetailsTitle').text(`Student Details: ${student.name}`);
+            
+            $('#studentDetailsContent').html(`
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-lg font-medium mb-2">Personal Information</h3>
+                        <ul class="space-y-2">
+                            <li class="flex justify-between">
+                                <span>Name:</span>
+                                <span>${student.name}</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Email:</span>
+                                <span>${student.email}</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Student ID:</span>
+                                <span>${student.id}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-medium mb-2">Attendance Information</h3>
+                        <ul class="space-y-2">
+                            <li class="flex justify-between">
+                                <span>Total Absences:</span>
+                                <span>${student.absences}</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Total Participations:</span>
+                                <span>${student.participations}</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Today's Status:</span>
+                                <span class="status-badge status-${student.todayStatus}">${student.todayStatus.charAt(0).toUpperCase() + student.todayStatus.slice(1)}</span>
+                            </li>
+                            ${student.checkInTime ? `
+                                <li class="flex justify-between">
+                                    <span>Check-in Time:</span>
+                                    <span>${student.checkInTime}</span>
+                                </li>
+                            ` : ''}
+                        </ul>
+                    </div>
+                </div>
+            `);
+            
+            $('#studentDetailsModal').show();
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            $('#toast').text(message).show();
+            
+            setTimeout(function() {
+                $('#toast').fadeOut();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
