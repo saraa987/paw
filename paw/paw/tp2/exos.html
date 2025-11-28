@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Attendance Table - Tutorial 2 (JS)</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background:#fafafa; }
+    table { border-collapse: collapse; width: 100%; max-width: 1100px; margin: 0 auto; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: center; font-size: 14px; }
+    th { background: #f5f5f5; font-weight: 600; }
+    thead th { position: sticky; top: 0; z-index: 2; }
+    .student-name { text-align: left; padding-left: 12px; }
+    .status-good { background: #d8f5d8; }  
+    .status-warn { background: #fff4cc; }   
+    .status-bad  { background: #ffd6d6; }  
+    .small { font-size:12px; }
+    caption { font-size:18px; font-weight:700; margin-bottom: 8px; }
+    .center { text-align:center; }
+    .error { color: red; font-size: 12px; margin-top: 4px; }
+    form { max-width: 500px; margin: 30px auto; background: #fff; padding: 20px; border: 1px solid #ccc; }
+    label { display: block; margin-top: 10px; }
+    input[type="text"] { width: 100%; padding: 6px; margin-top: 4px; }
+    button { margin-top: 15px; padding: 8px 12px; }
+    #confirmation {
+      color: green;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    /* simple styling for the report */
+    .report-container { max-width: 500px; margin: 10px auto 40px; text-align: left; }
+    #report { background:#fff; border:1px solid #ddd; padding:10px; margin-top:8px; display:none; }
+  </style>
+</head>
+<body>
+
+<table id="attendanceTable" aria-label="Attendance table">
+  <caption> — Attendance LIST</caption>
+  <thead>
+    <tr>
+      <th rowspan="2">Last Name</th>
+      <th rowspan="2">First Name</th>
+      <th colspan="2">S1</th>
+      <th colspan="2">S2</th>
+      <th colspan="2">S3</th>
+      <th colspan="2">S4</th>
+      <th colspan="2">S5</th>
+      <th colspan="2">S6</th>
+      <th rowspan="2">Absences</th>
+      <th rowspan="2">Participations</th>
+      <th rowspan="2">Message</th>
+    </tr>
+    <tr>
+      <th>P</th><th>Pa</th>
+      <th>P</th><th>Pa</th>
+      <th>P</th><th>Pa</th>
+      <th>P</th><th>Pa</th>
+      <th>P</th><th>Pa</th>
+      <th>P</th><th>Pa</th>
+    </tr>
+  </thead>
+   <tbody>
+    <!-- Existing rows here -->
+  </tbody>
+
+  <tbody>
+    
+    <tr data-student-index="0">
+      <td class="student-name">Ahmed</td>
+      <td class="student-name">Sara</td>
+      
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" checked /></td>
+      <td><input class="present" type="checkbox" /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" /></td><td><input class="part" type="checkbox" /></td>
+      <td class="absences small">0</td>
+      <td class="parts small">0</td>
+      <td class="message small"></td>
+    </tr>
+    <tr data-student-index="1">
+      <td class="student-name">Yacine</td>
+      <td class="student-name">Ali</td>
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" checked /></td>
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" checked /></td>
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" checked /></td>
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" /></td>
+      <td class="absences small">0</td>
+      <td class="parts small">0</td>
+      <td class="message small"></td>
+    </tr>
+    <tr data-student-index="2">
+      <td class="student-name">Houcine</td>
+      <td class="student-name">Rania</td>
+      <td><input class="present" type="checkbox" /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" checked /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" /></td><td><input class="part" type="checkbox" /></td>
+      <td><input class="present" type="checkbox" /></td><td><input class="part" type="checkbox" /></td>
+      <td class="absences small">0</td>
+      <td class="parts small">0</td>
+      <td class="message small"></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- Add Student Form -->
+<form id="addStudentForm">
+  <h3>Add Student</h3>
+  <label>Student ID:
+    <input type="text" id="studentId" />
+    <div class="error" id="idError"></div>
+  </label>
+  <label>Last Name:
+    <input type="text" id="lastName" />
+    <div class="error" id="lastNameError"></div>
+  </label>
+  <label>First Name:
+    <input type="text" id="firstName" />
+    <div class="error" id="firstNameError"></div>
+  </label>
+  <label>Email:
+    <input type="text" id="email" />
+    <div class="error" id="emailError"></div>
+  </label>
+  <button type="submit">Add Student</button>
+   <div id="confirmation" class="small" role="status" aria-live="polite"></div>
+</form>
+
+<!-- Exercise 4 -->
+<div class="report-container">
+  <button id="showReportBtn">Show Report</button>
+
+  <div id="report">
+    <p><strong>Total students:</strong> <span id="totalStudents">0</span></p>
+    <p><strong>Total presence marks:</strong> <span id="totalPresents">0</span></p>
+    <p><strong>Total participation marks:</strong> <span id="totalParts">0</span></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  const TOTAL_SESSIONS = 6;
+
+  function updateRow(row) {
+    const presents = Array.from(row.querySelectorAll('input.present'));
+    const parts = Array.from(row.querySelectorAll('input.part'));
+
+    const presentCount = presents.reduce((s, cb) => s + (cb.checked ? 1 : 0), 0);
+    const partCount = parts.reduce((s, cb) => s + (cb.checked ? 1 : 0), 0);
+    const absences = TOTAL_SESSIONS - presentCount;
+
+    const absCell = row.querySelector('.absences');
+    const partsCell = row.querySelector('.parts');
+    const msgCell = row.querySelector('.message');
+
+    if (absCell) absCell.textContent = absences + ' Abs';
+    if (partsCell) partsCell.textContent = partCount + ' Par';
+
+    row.classList.remove('status-good', 'status-warn', 'status-bad');
+    if (absences < 3) row.classList.add('status-good');
+    else if (absences <= 4) row.classList.add('status-warn');
+    else row.classList.add('status-bad');
+
+    let baseMsg = '';
+    if (absences >= 5) {
+      baseMsg = 'Excluded – too many absences – You need to participate more';
+    } else if (absences >= 3) {
+      baseMsg = 'Warning – attendance low – You need to participate more';
+    } else {
+      baseMsg = 'Good attendance – Excellent participation';
+    }
+
+    if (partCount <= 1 && absences < 5) {
+      if (absences < 3) baseMsg = 'Good attendance – Participation low. You should participate more';
+      else baseMsg += ' – Participation low';
+    }
+
+    if (msgCell) msgCell.textContent = baseMsg;
+  }
+
+  function updateAll() {
+    // Count rows in all TBODY sections (keeps compatibility with your two TBODYs)
+    const rows = document.querySelectorAll('#attendanceTable tbody tr');
+    rows.forEach(updateRow);
+  }
+
+  document.querySelectorAll('#attendanceTable input.present, #attendanceTable input.part')
+    .forEach(input => input.addEventListener('change', updateAll));
+
+  updateAll();
+
+  // Form validation
+  document.getElementById('addStudentForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    let isValid = true;
+
+    // Clear errors
+    ['idError', 'lastNameError', 'firstNameError', 'emailError'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '';
+    });
+
+    const studentId = document.getElementById('studentId').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
+    const firstName = document.getElementById('firstName').value.trim();
+    const email = document.getElementById('email').value.trim();
+
+    if (!studentId || !/^\d+$/.test(studentId)) {
+      const el = document.getElementById('idError'); if (el) el.textContent = 'Student ID must be numeric and not empty.';
+      isValid = false;
+    }
+
+    if (!lastName || !/^[A-Za-z]+$/.test(lastName)) {
+      const el = document.getElementById('lastNameError'); if (el) el.textContent = 'Last Name must contain only letters.';
+      isValid = false;
+    }
+
+    if (!firstName || !/^[A-Za-z]+$/.test(firstName)) {
+      const el = document.getElementById('firstNameError'); if (el) el.textContent = 'First Name must contain only letters.';
+      isValid = false;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email || !emailRegex.test(email)) {
+      const el = document.getElementById('emailError'); if (el) el.textContent = 'Email must be in a valid format.';
+      isValid = false;
+    }
+
+    if (isValid) {
+      const tbody = document.querySelector('#attendanceTable tbody:last-of-type');
+      const newRow = document.createElement('tr');
+     // Build row cells
+      newRow.innerHTML = `
+        <td class="student-name">${lastName}</td>
+        <td class="student-name">${firstName}</td>
+        ${Array.from({length: TOTAL_SESSIONS}).map(() =>
+          `<td><input class="present" type="checkbox" /></td><td><input class="part" type="checkbox" /></td>`
+        ).join('')}
+        <td class="absences small">0</td>
+        <td class="parts small">0</td>
+        <td class="message small"></td>
+      `;
+
+      tbody.appendChild(newRow);
+
+      // Attach event listeners to new checkboxes
+      newRow.querySelectorAll('input.present, input.part')
+        .forEach(input => input.addEventListener('change', updateAll));
+
+      updateRow(newRow);
+
+      // Confirmation message
+      const conf = document.getElementById('confirmation');
+      if (conf) conf.textContent = `Student ${firstName} ${lastName} added successfully!`;
+
+      // Reset form fields
+      document.getElementById('addStudentForm').reset();
+    }
+  });
+
+  // ===== EXERCISE 4: Show Report =====
+  // Minimal, non-invasive: count rows and checked boxes, show in the report div
+  const showBtn = document.getElementById('showReportBtn');
+  if (showBtn) {
+    showBtn.addEventListener('click', function () {
+      // include all rows inside TBODYs
+      const rows = document.querySelectorAll('#attendanceTable tbody tr');
+      const totalStudents = rows.length;
+
+      let totalPresents = 0;
+      let totalParts = 0;
+      rows.forEach(row => {
+        totalPresents += Array.from(row.querySelectorAll('input.present')).filter(cb => cb.checked).length;
+        totalParts += Array.from(row.querySelectorAll('input.part')).filter(cb => cb.checked).length;
+      });
+
+      const totalStudentsEl = document.getElementById('totalStudents');
+      const totalPresentsEl = document.getElementById('totalPresents');
+      const totalPartsEl = document.getElementById('totalParts');
+
+      if (totalStudentsEl) totalStudentsEl.textContent = totalStudents;
+      if (totalPresentsEl) totalPresentsEl.textContent = totalPresents;
+      if (totalPartsEl) totalPartsEl.textContent = totalParts;
+
+      const reportDiv = document.getElementById('report');
+      if (reportDiv) reportDiv.style.display = 'block';
+    });
+  }
+
+})();
+</script>
+
+</body>
+</html>

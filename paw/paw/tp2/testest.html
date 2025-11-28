@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Attendance — Integrated</title>
+  <style>
+    :root{
+      --bg:#f7f9fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#06b6d4;
+      --green:#16a34a;
+      --blue:#2563eb;
+      --soft-border:#e6eef3;
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg,#f7fbfc 0%, #f0f6fb 100%);
+      color:#042028;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:26px;
+    }
+    .container{ max-width:1100px; margin:0 auto; }
+    header { text-align:center; margin-bottom:18px; }
+    h1 { margin:0; font-size:22px; font-weight:700; color:#073642; }
+
+    .card {
+      background:var(--card);
+      border-radius:var(--radius);
+      border:1px solid var(--soft-border);
+      box-shadow: 0 8px 22px rgba(6,22,35,0.06);
+      padding:14px;
+      margin-bottom:18px;
+    }
+
+    /* Table */
+    table{ width:100%; border-collapse:collapse; border-radius:8px; overflow:hidden; }
+    thead th{
+      background:linear-gradient(90deg,#fbfeff,#eef6f8);
+      padding:10px 8px; font-weight:700; font-size:13px; color:#08323a; border-bottom:1px solid #e6eef3;
+      position:sticky; top:0; z-index:2;
+    }
+    tbody td{ padding:10px 6px; border-bottom:1px solid #f0f5f7; vertical-align:middle; font-size:14px; text-align:center; }
+    tr:hover td{ background: linear-gradient(90deg, rgba(2,6,23,0.02), rgba(2,6,23,0.01)); }
+
+    .student-name { text-align:left; padding-left:12px; font-weight:700; color:#052f33; }
+    .small { font-size:12px; color:var(--muted); }
+
+    /* Status color hints (row-level) */
+    .status-good td{ background: linear-gradient(90deg, rgba(22,163,74,0.06), rgba(255,255,255,0)); }
+    .status-warn td{ background: linear-gradient(90deg, rgba(245,158,11,0.06), rgba(255,255,255,0)); }
+    .status-bad td{ background: linear-gradient(90deg, rgba(239,68,68,0.06), rgba(255,255,255,0)); }
+
+    /* Inputs */
+    input[type="checkbox"]{ width:18px; height:18px; cursor:pointer; accent-color:var(--accent); }
+    input[type="checkbox"][disabled]{ opacity:0.45; cursor:not-allowed; }
+
+    /* Form */
+    .form-row { display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+    .form-col { flex:1; min-width:180px; }
+    label{ display:block; margin-top:10px; font-weight:600; color:#073642;}
+    input[type="text"], input[type="email"]{ width:100%; padding:8px 10px; border-radius:8px; border:1px solid #e3eef6; margin-top:6px; background:#fff; }
+    .error{ color:#ef4444; font-size:12px; margin-top:6px; }
+    #confirmation{ color:var(--green); font-weight:700; margin-top:10px; }
+
+    /* Buttons */
+    .btn{ display:inline-block; padding:10px 14px; border-radius:10px; border:none; cursor:pointer; font-weight:700; color:#fff; background:linear-gradient(90deg,var(--accent),#06b6d4); box-shadow:0 8px 18px rgba(6,182,212,0.12); }
+    .btn-ghost{ background:transparent; color:#073642; border:1px solid #d6e8ea; box-shadow:none; padding:9px 12px; border-radius:10px; font-weight:700; }
+
+    .controls{ display:flex; gap:10px; align-items:center; }
+
+    /* Summary view */
+    #summaryView{ display:none; }
+    .summary-grid{ display:grid; grid-template-columns: 1fr 420px; gap:18px; align-items:start; }
+    .metric{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .progress{ height:12px; background:#eef7fb; border-radius:999px; overflow:hidden; }
+    .bar{ height:100%; transition:width 700ms cubic-bezier(.2,.9,.2,1); }
+    .bar-pres{ background: linear-gradient(90deg,#16a34a,#86efac); width:0%; }
+    .bar-part{ background: linear-gradient(90deg,#2563eb,#60a5fa); width:0%; }
+
+    .student-bars{ display:flex; gap:8px; align-items:center; }
+    .mini-bar{ height:12px; border-radius:999px; overflow:hidden; background:#f1f6f9; flex:1; position:relative;}
+    .mini-pres{ position:absolute; left:0; top:0; bottom:0; background:#16a34a; width:0%; }
+    .mini-part{ position:absolute; left:0; top:0; bottom:0; background:#2563eb; width:0%; opacity:0.85; }
+
+    /* small table on summary */
+    .report-table{ width:100%; border-collapse:collapse; margin-top:10px;}
+    .report-table th, .report-table td{ border:1px solid #e6eef3; padding:8px; text-align:left; font-size:13px; }
+
+    /* row highlight (used by jQuery handlers) */
+    .row-highlight td { background: linear-gradient(90deg, rgba(2,6,23,0.03), rgba(255,255,255,0)); }
+
+    /* excellent student animation */
+    .excellent td {
+      animation: pulseBg 1.2s infinite;
+    }
+    @keyframes pulseBg {
+      0%   { background-color: rgba(34,197,94,0.10); }
+      50%  { background-color: rgba(34,197,94,0.22); }
+      100% { background-color: rgba(34,197,94,0.10); }
+    }
+
+    /* responsive */
+    @media (max-width:920px){
+      .summary-grid{ grid-template-columns: 1fr; }
+      thead th:nth-child(n+9){ display:none; } /* hide later columns on narrow screens */
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header><h1>Attendance Table — TP (integrated)</h1></header>
+
+    <!-- MAIN VIEW -->
+    <main id="mainView">
+      <section class="card">
+        <!-- Search & Sort controls above the table -->
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+          <label style="font-weight:700; margin:0;">
+            Search by Name
+            <input id="searchName" type="text" placeholder="Type last or first name..." style="margin-left:8px; padding:6px 8px; border-radius:6px; border:1px solid #e3eef6;">
+          </label>
+          <div style="margin-left:auto; display:flex; gap:8px;">
+            <button id="sortAbsBtn" class="btn btn-ghost">Sort by Absences (Ascending)</button>
+            <button id="sortPartBtn" class="btn btn-ghost">Sort by Participation (Descending)</button>
+          </div>
+        </div>
+ 
+         <table id="attendanceTable" aria-label="Attendance table">
+           <caption style="text-align:left; padding:10px 0; font-weight:700; color:#0b1320;">Attendance LIST</caption>
+           <thead>
+             <tr>
+               <th rowspan="2">Last Name</th>
+               <th rowspan="2">First Name</th>
+               <th colspan="2">S1</th>
+               <th colspan="2">S2</th>
+               <th colspan="2">S3</th>
+               <th colspan="2">S4</th>
+               <th colspan="2">S5</th>
+               <th colspan="2">S6</th>
+               <th rowspan="2">Absences</th>
+               <th rowspan="2">Participations</th>
+               <th rowspan="2">Message</th>
+             </tr>
+             <tr>
+               <th>P</th><th>Pa</th>
+               <th>P</th><th>Pa</th>
+               <th>P</th><th>Pa</th>
+               <th>P</th><th>Pa</th>
+               <th>P</th><th>Pa</th>
+               <th>P</th><th>Pa</th>
+             </tr>
+           </thead>
+           <tbody id="tableBody">
+             <tr>
+               <td class="student-name">Ahmed</td>
+               <td class="student-name">Sara</td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox" checked></td>
+               <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+               <td class="absences small">0</td>
+               <td class="parts small">0</td>
+               <td class="message small"></td>
+             </tr>
+
+             <tr>
+               <td class="student-name">Yacine</td>
+               <td class="student-name">Ali</td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox" checked></td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox" checked></td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox" checked></td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+               <td class="absences small">0</td>
+               <td class="parts small">0</td>
+               <td class="message small"></td>
+             </tr>
+
+             <tr>
+               <td class="student-name">Houcine</td>
+               <td class="student-name">Rania</td>
+               <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox" checked></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+               <td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>
+               <td class="absences small">0</td>
+               <td class="parts small">0</td>
+               <td class="message small"></td>
+             </tr>
+           </tbody>
+         </table>
+         <!-- Sort status message -->
+         <div id="sortStatus" class="small" style="margin-top:8px; color:#073642;"></div>
+       </section>
+
+      <section class="card" aria-label="Add student">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0">Add Student</h3>
+          <div class="controls">
+            <button id="addBtn" class="btn">Add Student</button>
+            <button id="reportBtn" class="btn btn-ghost">Report</button>
+            <button id="highlightBtn" class="btn" style="background:linear-gradient(90deg,#16a34a,#86efac)">Highlight Excellent Students</button>
+            <button id="resetColorsBtn" class="btn btn-ghost">Reset Colors</button>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:12px;">
+          <div class="form-col">
+            <label>Student ID
+              <input id="studentId" type="text">
+              <div id="idError" class="error"></div>
+            </label>
+          </div>
+          <div class="form-col">
+            <label>Last Name
+              <input id="lastName" type="text">
+              <div id="lastNameError" class="error"></div>
+            </label>
+          </div>
+          <div class="form-col">
+            <label>First Name
+              <input id="firstName" type="text">
+              <div id="firstNameError" class="error"></div>
+            </label>
+          </div>
+          <div class="form-col">
+            <label>Email
+              <input id="email" type="email">
+              <div id="emailError" class="error"></div>
+            </label>
+          </div>
+        </div>
+
+        <div id="confirmation" class="small" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <!-- SUMMARY VIEW (same file, shown when hash #report) -->
+    <section id="summaryView" class="card" aria-live="polite">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div><h3 style="margin:0">Class Summary</h3></div>
+        <div>
+          <button id="backBtn" class="btn btn-ghost">Back</button>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div>
+          <div class="metric">
+            <div class="small">Total students</div>
+            <div style="font-weight:800" id="sumStudents">0</div>
+          </div>
+          <div class="metric">
+            <div class="small">Total presence marks</div>
+            <div id="sumPresents" style="font-weight:800">0</div>
+          </div>
+          <div class="metric">
+            <div class="small">Total participation marks</div>
+            <div id="sumParts" style="font-weight:800">0</div>
+          </div>
+
+          <hr style="margin:12px 0; border:none; border-top:1px solid #eef6f8">
+
+          <div id="studentsList"><!-- filled by JS --></div>
+        </div>
+
+        <div>
+          <strong>Per-student chart</strong>
+          <canvas id="summaryCanvas" width="360" height="300" style="width:100%; margin-top:8px; background:#fff; border-radius:8px;"></canvas>
+
+          <table class="report-table" style="margin-top:12px;">
+            <thead><tr><th>Student</th><th>Presence</th><th>Participation</th></tr></thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+  (function(){
+    const TOTAL_SESSIONS = 6;
+
+    // Utility: get all rows (tbody rows only)
+    function getRows() {
+      return Array.from(document.querySelectorAll('#tableBody tr'));
+    }
+
+    // Enforce participation: if present unchecked -> disable corresponding participation (same session index)
+    function enforceParticipationForRow(row) {
+      const presents = Array.from(row.querySelectorAll('input.present'));
+      const parts = Array.from(row.querySelectorAll('input.part'));
+      const n = Math.min(presents.length, parts.length);
+      for (let i=0;i<n;i++){
+        const p = presents[i], pa = parts[i];
+        if (!p.checked){ pa.checked = false; pa.disabled = true; } else { pa.disabled = false; }
+        // attach listener once to present
+        if (!p.__lst){
+          p.addEventListener('change', () => {
+            if (!p.checked){ pa.checked = false; pa.disabled = true; } else { pa.disabled = false; }
+            updateAll();
+          });
+          p.__lst = true;
+        }
+        if (!pa.__lst){
+          pa.addEventListener('change', () => updateAll());
+          pa.__lst = true;
+        }
+      }
+    }
+
+    // update one row: counts, message, colors
+    function updateRow(row){
+      const presents = Array.from(row.querySelectorAll('input.present'));
+      const parts = Array.from(row.querySelectorAll('input.part'));
+      const presentCount = presents.reduce((s,cb) => s + (cb.checked?1:0), 0);
+      const partCount = parts.reduce((s,cb) => s + (cb.checked?1:0), 0);
+      const absences = TOTAL_SESSIONS - presentCount;
+
+      const absCell = row.querySelector('.absences');
+      const partsCell = row.querySelector('.parts');
+      const msgCell = row.querySelector('.message');
+
+      if (absCell) absCell.textContent = absences + ' Abs';
+      if (partsCell) partsCell.textContent = partCount + ' Par';
+
+      row.classList.remove('status-good','status-warn','status-bad');
+      if (absences < 3) row.classList.add('status-good');
+      else if (absences <=4) row.classList.add('status-warn');
+      else row.classList.add('status-bad');
+
+      let base = '';
+      if (absences >= 5) base = 'Excluded – too many absences';
+      else if (absences >= 3) base = 'Warning – attendance low';
+      else base = 'Good attendance';
+
+      if (partCount <= 1 && absences < 5){
+        base += ' – Participation low';
+      } else if (partCount >= 3 && absences < 5){
+        base += ' – Good participation';
+      }
+
+      if (msgCell) msgCell.textContent = base;
+
+      // enforce participation toggling
+      enforceParticipationForRow(row);
+    }
+
+    function updateAll(){
+      getRows().forEach(updateRow);
+    }
+
+    // initial enforce & attach
+    function initialSetup(){
+      getRows().forEach(row => enforceParticipationForRow(row));
+      // delegate change events to table for any new inputs
+      document.getElementById('tableBody').addEventListener('change', (e) => {
+        if (e.target.matches('input.present') || e.target.matches('input.part')){
+          updateAll();
+        }
+      });
+      updateAll();
+    }
+
+    initialSetup();
+
+    // Add student logic
+    document.getElementById('addBtn').addEventListener('click', (ev) => {
+      ev.preventDefault();
+      // clear errors
+      ['idError','lastNameError','firstNameError','emailError'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent=''; });
+      const studentId = document.getElementById('studentId').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const firstName = document.getElementById('firstName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      let ok = true;
+
+      if (!studentId || !/^\d+$/.test(studentId)){ document.getElementById('idError').textContent = 'ID must be numeric'; ok=false; }
+      if (!lastName || !/^[A-Za-zÀ-ÖØ-öø-ÿ \-]+$/.test(lastName)){ document.getElementById('lastNameError').textContent = 'Invalid last name'; ok=false; }
+      if (!firstName || !/^[A-Za-zÀ-ÖØ-öø-ÿ \-]+$/.test(firstName)){ document.getElementById('firstNameError').textContent = 'Invalid first name'; ok=false; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ document.getElementById('emailError').textContent = 'Invalid email'; ok=false; }
+
+      if (!ok) return;
+
+      const tbody = document.getElementById('tableBody');
+      const tr = document.createElement('tr');
+      // build the cells: two name cells + (present,part)*6 + absences, parts, message
+      let html = `<td class="student-name">${lastName}</td><td class="student-name">${firstName}</td>`;
+      for (let i=0;i<TOTAL_SESSIONS;i++){
+        html += `<td><input class="present" type="checkbox"></td><td><input class="part" type="checkbox"></td>`;
+      }
+      html += `<td class="absences small">0</td><td class="parts small">0</td><td class="message small"></td>`;
+      tr.innerHTML = html;
+      tbody.appendChild(tr);
+
+      // attach enforce & listeners for new row
+      enforceParticipationForRow(tr);
+      updateRow(tr);
+
+      document.getElementById('confirmation').textContent = `Student ${firstName} ${lastName} added successfully!`;
+      setTimeout(()=>{ const c = document.getElementById('confirmation'); if(c) c.textContent=''; }, 2500);
+      // reset inputs
+      document.getElementById('studentId').value=''; document.getElementById('lastName').value=''; document.getElementById('firstName').value=''; document.getElementById('email').value='';
+    });
+
+    // REPORT: prepare summary and show summary view (hash navigation)
+    function gatherData(){
+      const students = [];
+      getRows().forEach(row => {
+        const nameLast = row.querySelector('td.student-name')?.textContent || '';
+        // first student-name is last name, second is first name
+        const nameCells = row.querySelectorAll('td.student-name');
+        const last = nameCells[0]?.textContent || '';
+        const first = nameCells[1]?.textContent || '';
+        const presents = Array.from(row.querySelectorAll('input.present')).map(cb=>cb.checked?1:0);
+        const parts = Array.from(row.querySelectorAll('input.part')).map(cb=>cb.checked?1:0);
+        const totalP = presents.reduce((a,b)=>a+b,0);
+        const totalPa = parts.reduce((a,b)=>a+b,0);
+        students.push({ last, first, presents, parts, totalP, totalPa });
+      });
+      return students;
+    }
+
+    function showSummary(){
+      const students = gatherData();
+      // fill top totals
+      const totalStudents = students.length;
+      const totalPresents = students.reduce((s,st)=>s+st.totalP,0);
+      const totalParts = students.reduce((s,st)=>s+st.totalPa,0);
+      document.getElementById('sumStudents').textContent = totalStudents;
+      document.getElementById('sumPresents').textContent = totalPresents;
+      document.getElementById('sumParts').textContent = totalParts;
+
+      // --- AGGREGATED summary (replace per-student list) ---
+      const listDiv = document.getElementById('studentsList');
+      const pctPres = Math.round((totalPresents / (totalStudents * TOTAL_SESSIONS || 1)) * 100);
+      const pctPart = Math.round((totalParts / (totalStudents * TOTAL_SESSIONS || 1)) * 100);
+      listDiv.innerHTML = `
+        <div style="padding:8px; border-radius:8px; background:#fbfeff; border:1px solid #e6eef3;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <div style="font-weight:700">Class Totals</div>
+            <div class="small">${totalStudents} students</div>
+          </div>
+          <div class="metric"><div class="small">Total presence marks</div><div style="font-weight:800">${totalPresents} (${pctPres}%)</div></div>
+          <div class="metric"><div class="small">Total participation marks</div><div style="font-weight:800">${totalParts} (${pctPart}%)</div></div>
+        </div>
+      `;
+
+      // summary table: single aggregated row
+      const tBody = document.getElementById('summaryTableBody'); tBody.innerHTML='';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><strong>All students</strong></td><td>${totalPresents}</td><td>${totalParts}</td>`;
+      tBody.appendChild(tr);
+
+      // draw aggregated canvas (class-wide presence & participation)
+      drawCanvasAggregated(totalStudents, totalPresents, totalParts);
+ 
+      // show summary view (hide main)
+      document.getElementById('mainView').style.display = 'none';
+      document.getElementById('summaryView').style.display = 'block';
+      // set hash for navigation/back
+      location.hash = '#report';
+    }
+ 
+    // draw aggregated canvas: two horizontal bars showing class totals / percentages
+    function drawCanvasAggregated(totalStudents, totalPresents, totalParts){
+      const canvas = document.getElementById('summaryCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0,0,canvas.width, canvas.height);
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const padding = 28;
+      const barHeight = 28;
+      const gap = 20;
+      const maxMarks = Math.max(1, totalStudents * TOTAL_SESSIONS);
+
+      const presPct = Math.round((totalPresents / maxMarks) * 100);
+      const partPct = Math.round((totalParts / maxMarks) * 100);
+
+      // background
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0,0,w,h);
+
+      ctx.font = '13px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#073642';
+
+      const labelX = padding;
+      let y = padding;
+      ctx.fillText(`Presence — ${totalPresents} / ${maxMarks} (${presPct}%)`, labelX, y + 12);
+      const barX = padding;
+      const barY = y + 18;
+      const barW = w - padding*2;
+      ctx.fillStyle = '#eef7fb';
+      ctx.fillRect(barX, barY, barW, barHeight);
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(barX, barY, Math.round((presPct/100)*barW), barHeight);
+      ctx.strokeStyle = '#d1f3df';
+      ctx.strokeRect(barX, barY, barW, barHeight);
+
+      y = barY + barHeight + gap;
+      ctx.fillStyle = '#073642';
+      ctx.fillText(`Participation — ${totalParts} / ${maxMarks} (${partPct}%)`, labelX, y + 12);
+      const partBarY = y + 18;
+      ctx.fillStyle = '#eef7fb';
+      ctx.fillRect(barX, partBarY, barW, barHeight);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(barX, partBarY, Math.round((partPct/100)*barW), barHeight);
+      ctx.strokeStyle = '#cfe2ff';
+      ctx.strokeRect(barX, partBarY, barW, barHeight);
+
+      // legend
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(w - padding - 100, padding + 2, 12, 8);
+      ctx.fillStyle = '#073642';
+      ctx.fillText('Presence', w - padding - 82, padding + 10);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(w - padding - 100, padding + 22, 12, 8);
+      ctx.fillStyle = '#073642';
+      ctx.fillText('Participation', w - padding - 76, padding + 30);
+    }
+
+    // Report button click
+    document.getElementById('reportBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      showSummary();
+    });
+
+    // Back button from summary
+    document.getElementById('backBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('summaryView').style.display = 'none';
+      document.getElementById('mainView').style.display = 'block';
+      // remove hash
+      history.pushState("", document.title, window.location.pathname + window.location.search);
+    });
+
+    // If user navigates to #report by URL, show summary (best-effort)
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#report'){
+        showSummary();
+      } else {
+        document.getElementById('summaryView').style.display = 'none';
+        document.getElementById('mainView').style.display = 'block';
+      }
+    });
+
+    // Initialize: update rows
+    updateAll();
+
+  })();
+  </script>
+
+  <!-- add jQuery and small handlers: highlight on hover, remove on leave, show alert on click -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script>
+    $(function(){
+      // highlight row on hover
+      $('#tableBody').on('mouseenter', 'tr', function(){
+        $(this).addClass('row-highlight');
+      });
+      // remove highlight on leave
+      $('#tableBody').on('mouseleave', 'tr', function(){
+        $(this).removeClass('row-highlight');
+      });
+      // click row -> show name and absences (ignore clicks on inputs)
+      $('#tableBody').on('click', 'tr', function(e){
+        if ($(e.target).closest('input,button,a').length) return;
+        const $cells = $(this).find('td.student-name');
+        const last = $cells.eq(0).text().trim();
+        const first = $cells.eq(1).text().trim();
+        const absText = $(this).find('td.absences').text().trim();
+        const absNum = parseInt(absText, 10) || 0;
+        alert(first + ' ' + last + '\nAbsences: ' + absNum);
+      });
+
+      // Highlight Excellent Students: fewer than 3 absences
+      $('#highlightBtn').on('click', function(){
+        // clear any previous highlights
+        $('#tableBody tr').removeClass('excellent');
+        $('#tableBody tr').each(function(){
+          const absText = $(this).find('td.absences').text().trim();
+          const absNum = parseInt(absText, 10) || 0;
+          if (absNum < 3){
+            $(this).addClass('excellent');
+          }
+        });
+      });
+      
+      // Reset Colors -> remove animation/highlight
+      $('#resetColorsBtn').on('click', function(){
+        $('#tableBody tr').removeClass('excellent');
+      });
+      
+      // search filter: show only rows where first or last name contains query (case-insensitive)
+      $('#searchName').on('input', function(){
+        const q = $(this).val().trim().toLowerCase();
+        if (!q) {
+          $('#tableBody tr').show();
+          return;
+        }
+        $('#tableBody tr').each(function(){
+          const last = $(this).find('td.student-name').eq(0).text().toLowerCase();
+          const first = $(this).find('td.student-name').eq(1).text().toLowerCase();
+          const match = (last.indexOf(q) !== -1) || (first.indexOf(q) !== -1);
+          $(this).toggle(match);
+        });
+      });
+
+      // Sort by Absences (ascending)
+      $('#sortAbsBtn').on('click', function(){
+        const rows = $('#tableBody tr').get();
+        rows.sort(function(a,b){
+          const aa = parseInt($(a).find('td.absences').text(), 10) || 0;
+          const bb = parseInt($(b).find('td.absences').text(), 10) || 0;
+          return aa - bb;
+        });
+        $.each(rows, function(i,row){ $('#tableBody').append(row); });
+        $('#sortStatus').text('Currently sorted by absences (ascending)');
+      });
+
+      // Sort by Participation (descending)
+      $('#sortPartBtn').on('click', function(){
+        const rows = $('#tableBody tr').get();
+        rows.sort(function(a,b){
+          const aa = parseInt($(a).find('td.parts').text(), 10) || 0;
+          const bb = parseInt($(b).find('td.parts').text(), 10) || 0;
+          return bb - aa;
+        });
+        $.each(rows, function(i,row){ $('#tableBody').append(row); });
+        $('#sortStatus').text('Currently sorted by participation (descending)');
+      });
+    });
+  </script>
+</body>
+</html>
